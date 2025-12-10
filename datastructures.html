@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Data Structures</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header-banner">
+    <h1>Data Structure Implementations</h1>
+</header>
+
+<nav class="navbar-custom">
+    <a href="index.html">Home</a>
+    <a href="algorithms.html">Algorithms</a>
+    <a href="pseudocode.html">Pseudocode</a>
+    <a href="datastructures.html">Data Structures</a>
+</nav>
+
+<div class="container main-box">
+
+    <h2>ARRAY</h2>
+
+    <h3>C++</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="array-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    int A[] = {1, 2, 3, 4, 5};
+    int n = sizeof(A)/sizeof(A[0]);
+    for (int i = 0; i &lt; n; i++) {
+        cout &lt;&lt; A[i] &lt;&lt; " ";
+    }
+    cout &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python</h3>
+    <div class="code-execution-block" data-lang="python" data-key="array-python">
+<pre contenteditable="false">
+A = [1, 2, 3, 4, 5]
+for x in A:
+    print(x, end=" ")
+print()
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <hr>
+
+    <h2>STACKS (Infix / Prefix / Postfix)</h2>
+
+    <h3>C++ — Infix to Postfix</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="stack-infix-postfix-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+#include &lt;stack&gt;
+using namespace std;
+
+int prec(char c) {
+    if (c == '^') return 3;
+    if (c == '*' || c == '/') return 2;
+    if (c == '+' || c == '-') return 1;
+    return -1;
+}
+
+string infixToPostfix(const string &s) {
+    stack&lt;char&gt; st;
+    string result;
+    for (char c : s) {
+        if (isalnum(c)) result += c;
+        else if (c == '(') st.push(c);
+        else if (c == ')') {
+            while (!st.empty() && st.top() != '(') {
+                result += st.top(); st.pop();
+            }
+            if (!st.empty()) st.pop();
+        } else {
+            while (!st.empty() && prec(c) <= prec(st.top())) {
+                result += st.top(); st.pop();
+            }
+            st.push(c);
+        }
+    }
+    while (!st.empty()) {
+        result += st.top(); st.pop();
+    }
+    return result;
+}
+
+int main() {
+    string exp = "a+b*(c^d-e)^(f+g*h)-i";
+    cout &lt;&lt; infixToPostfix(exp) &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python — Infix to Postfix</h3>
+    <div class="code-execution-block" data-lang="python" data-key="stack-infix-postfix-python">
+<pre contenteditable="false">
+def precedence(op):
+    if op == '+' or op == '-': return 1
+    if op == '*' or op == '/': return 2
+    if op == '^': return 3
+    return 0
+
+def infixToPostfix(exp):
+    st = []
+    result = ""
+    for c in exp:
+        if c.isalnum():
+            result += c
+        elif c == '(':
+            st.append(c)
+        elif c == ')':
+            while st and st[-1] != '(':
+                result += st.pop()
+            if st: st.pop()
+        else:
+            while st and precedence(st[-1]) >= precedence(c):
+                result += st.pop()
+            st.append(c)
+    while st:
+        result += st.pop()
+    return result
+
+exp = "a+b*(c^d-e)^(f+g*h)-i"
+print(infixToPostfix(exp))
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>C++ — Infix to Prefix</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="stack-infix-prefix-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+#include &lt;stack&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+int prec(char c) {
+    if (c == '^') return 3;
+    if (c == '*' || c == '/') return 2;
+    if (c == '+' || c == '-') return 1;
+    return -1;
+}
+
+string infixToPostfix(const string &s);
+
+string reverseAndSwap(const string &s) {
+    string t = s;
+    reverse(t.begin(), t.end());
+    for (char &c : t) {
+        if (c == '(') c = ')';
+        else if (c == ')') c = '(';
+    }
+    return t;
+}
+
+string infixToPrefix(string s) {
+    s = reverseAndSwap(s);
+    string postfix = infixToPostfix(s);
+    reverse(postfix.begin(), postfix.end());
+    return postfix;
+}
+
+string infixToPostfix(const string &s) {
+    stack&lt;char&gt; st;
+    string result;
+    for (char c : s) {
+        if (isalnum(c)) result += c;
+        else if (c == '(') st.push(c);
+        else if (c == ')') {
+            while (!st.empty() && st.top() != '(') {
+                result += st.top(); st.pop();
+            }
+            if (!st.empty()) st.pop();
+        } else {
+            while (!st.empty() && prec(c) <= prec(st.top())) {
+                result += st.top(); st.pop();
+            }
+            st.push(c);
+        }
+    }
+    while (!st.empty()) {
+        result += st.top(); st.pop();
+    }
+    return result;
+}
+
+int main() {
+    string exp = "(a-b/c)*(a/k-l)";
+    cout &lt;&lt; infixToPrefix(exp) &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python — Infix to Prefix</h3>
+    <div class="code-execution-block" data-lang="python" data-key="stack-infix-prefix-python">
+<pre contenteditable="false">
+def precedence(op):
+    if op == '+' or op == '-': return 1
+    if op == '*' or op == '/': return 2
+    if op == '^': return 3
+    return 0
+
+def infixToPrefix(exp):
+    exp = exp[::-1]
+    exp = exp.replace('(', 'TEMP').replace(')', '(').replace('TEMP', ')')
+    st = []
+    result = ""
+    for c in exp:
+        if c.isalnum():
+            result += c
+        elif c == '(':
+            st.append(c)
+        elif c == ')':
+            while st and st[-1] != '(':
+                result += st.pop()
+            if st: st.pop()
+        else:
+            while st and precedence(st[-1]) >= precedence(c):
+                result += st.pop()
+            st.append(c)
+    while st:
+        result += st.pop()
+    return result[::-1]
+
+exp = "(a-b/c)*(a/k-l)"
+print(infixToPrefix(exp))
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>C++ — Postfix Evaluation</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="stack-postfix-eval-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+#include &lt;stack&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int evalPostfix(const string &s) {
+    stack&lt;int&gt; st;
+    for (char c : s) {
+        if (isdigit(c)) st.push(c - '0');
+        else {
+            int b = st.top(); st.pop();
+            int a = st.top(); st.pop();
+            if (c == '+') st.push(a + b);
+            else if (c == '-') st.push(a - b);
+            else if (c == '*') st.push(a * b);
+            else if (c == '/') st.push(a / b);
+        }
+    }
+    return st.top();
+}
+
+int main() {
+    string s = "231*+9-";
+    cout &lt;&lt; evalPostfix(s) &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python — Postfix Evaluation</h3>
+    <div class="code-execution-block" data-lang="python" data-key="stack-postfix-eval-python">
+<pre contenteditable="false">
+def evalPostfix(exp):
+    st = []
+    for c in exp:
+        if c.isdigit():
+            st.append(int(c))
+        else:
+            b = st.pop()
+            a = st.pop()
+            if c == '+': st.append(a + b)
+            elif c == '-': st.append(a - b)
+            elif c == '*': st.append(a * b)
+            elif c == '/': st.append(a // b)
+    return st[0]
+
+exp = "231*+9-"
+print(evalPostfix(exp))
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <hr>
+
+    <h2>QUEUE</h2>
+
+    <h3>C++</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="queue-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+using namespace std;
+
+int main() {
+    queue&lt;int&gt; q;
+    q.push(10); q.push(20); q.push(30);
+    while (!q.empty()) {
+        cout &lt;&lt; q.front() &lt;&lt; " ";
+        q.pop();
+    }
+    cout &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python</h3>
+    <div class="code-execution-block" data-lang="python" data-key="queue-python">
+<pre contenteditable="false">
+from queue import Queue
+
+q = Queue()
+q.put(10)
+q.put(20)
+q.put(30)
+
+while not q.empty():
+    print(q.get(), end=" ")
+print()
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <hr>
+
+    <h2>TREES (Inorder, Preorder, Postorder Traversal)</h2>
+
+    <h3>C++</h3>
+    <div class="code-execution-block" data-lang="cpp" data-key="trees-cpp">
+<pre contenteditable="false">
+#include &lt;iostream&gt;
+using namespace std;
+
+struct Node {
+    int data;
+    Node *left, *right;
+    Node(int val): data(val), left(nullptr), right(nullptr) {}
+};
+
+void inorder(Node* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout &lt;&lt; root->data &lt;&lt; " ";
+    inorder(root->right);
+}
+
+void preorder(Node* root) {
+    if (!root) return;
+    cout &lt;&lt; root->data &lt;&lt; " ";
+    preorder(root->left);
+    preorder(root->right);
+}
+
+void postorder(Node* root) {
+    if (!root) return;
+    postorder(root->left);
+    postorder(root->right);
+    cout &lt;&lt; root->data &lt;&lt; " ";
+}
+
+int main() {
+    Node* root = new Node(1);
+    root->left = new Node(2);
+    root->right = new Node(3);
+
+    cout &lt;&lt; "Inorder: "; inorder(root); cout &lt;&lt; endl;
+    cout &lt;&lt; "Preorder: "; preorder(root); cout &lt;&lt; endl;
+    cout &lt;&lt; "Postorder: "; postorder(root); cout &lt;&lt; endl;
+    return 0;
+}
+</pre>
+<button class="run-btn">Run C++ Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+    <h3>Python</h3>
+    <div class="code-execution-block" data-lang="python" data-key="trees-python">
+<pre contenteditable="false">
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.left = None
+        self.right = None
+
+def inorder(root):
+    if root:
+        inorder(root.left)
+        print(root.data, end=" ")
+        inorder(root.right)
+
+def preorder(root):
+    if root:
+        print(root.data, end=" ")
+        preorder(root.left)
+        preorder(root.right)
+
+def postorder(root):
+    if root:
+        postorder(root.left)
+        postorder(root.right)
+        print(root.data, end=" ")
+
+root = Node(1)
+root.left = Node(2)
+root.right = Node(3)
+
+print("Inorder:", end=" "); inorder(root); print()
+print("Preorder:", end=" "); preorder(root); print()
+print("Postorder:", end=" "); postorder(root); print()
+</pre>
+<button class="run-btn">Run Python Code</button>
+<button class="edit-btn">Edit Code</button>
+<button class="save-btn" style="display:none;">Save Changes</button>
+<button class="reset-btn" style="display:none;">Reset Code</button>
+<div class="result-area"></div>
+    </div>
+
+</div>
+
+<footer class="footer-banner">
+    © 2025 Group Project
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
